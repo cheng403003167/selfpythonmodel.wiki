@@ -19,5 +19,4 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
 random.seed(a=None, version=2)
     初始化随机数生成器。
-
     如果 a 缺省或 None，使用当前系统时间。如果随机源是由操作系统提供的，

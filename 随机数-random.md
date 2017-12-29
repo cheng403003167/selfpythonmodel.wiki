@@ -15,7 +15,7 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
 警告：这个伪随机数模块不应该用在安全目的。安全或加密可以看 secrets模块。
 
-## 记账功能
+## 记录功能
 
 #### random.seed(a=None, version=2)
 
@@ -86,5 +86,13 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
     注意即使是小的 len(x), x 的总排列数可以比大多数随机数发生器的周期长得多。这意味着长序列的大多数排列永远不会生成。例如，一个长度为2080的序列是在 Mersenne Twister 随机数生成器周期内最大的序列。
 
 #### random.sample(population, k)
+
+    返回一个元素是 population 里的 k 长度的独立例表。原例表不改变。结果列表在选择顺序中，以便所有子片也都是有效的随机样本。这使得抽奖赢家(样本)被划分为大奖和第二名获奖者(子片)。
+
+    population 的成员不必是唯一的。如果 population 包含重复元素，那么每个事件都是样本中可能的选择。
+
+    选择一个样本从一个整数范围内时，使用 range() 对象作为一个参数。这是非常快和高效的，使用方法如：sample(range(100000000),k=60)。
+
+    如果样本的大小大于 population的大小，会报一个 ValueError 的错。
 
     

@@ -21,4 +21,22 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
     初始化随机数生成器。
 
-    如果 a 缺省或 None，使用当前系统时间。如果随机源是由操作系统提供的，
+    如果 a 缺省或 None，使用当前系统时间。如果随机源是由操作系统提供的，则替换系统时间。（看 os.urandom() 方法获取详细信息）
+
+    如果 a 是一个整数，那么它就直接被使用。
+
+    在版本2(默认)中，一个 str 、bytes 或 bytearray 对象被转换成一个int类型，并使用它的所有位元。
+
+    版本3.2:迁移到版本2，它使用字符串种子中的所有比特。
+
+### random.getstate()
+
+    返回一个生成器当前内部状态的对象。这个对象可以被传递给setstate()来恢复状态。
+
+### random.setstate(state)
+
+    state 是在之前的 getstate() 中获得的，setstate()将生成器的内部状态恢复到调用getstate()时的状态。
+
+### random.getrandbits(k)
+
+    返回一个带有k个随机位的Python整数。该方法由MersenneTwister生成器提供，其他一些生成器也可以提供它作为API的可选部分。当可用时，getrandbits()允许randrange()处理任意大范围。

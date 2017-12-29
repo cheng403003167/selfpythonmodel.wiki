@@ -14,4 +14,4 @@
 random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作系统提供的源生成随机数。
 
 <font color=#ff0000>警告：</font>
-<font color=#0099ff size=5 face="黑体">color=#0099ff size=5 face="黑体"</font>
+<font color=red>内容</font>

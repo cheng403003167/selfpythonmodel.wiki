@@ -17,7 +17,7 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
 ## 记账功能
 
-### random.seed(a=None, version=2)
+#### random.seed(a=None, version=2)
 
     初始化随机数生成器。
 
@@ -29,14 +29,62 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
     版本3.2:迁移到版本2，它使用字符串种子中的所有比特。
 
-### random.getstate()
+#### random.getstate()
 
     返回一个生成器当前内部状态的对象。这个对象可以被传递给setstate()来恢复状态。
 
-### random.setstate(state)
+#### random.setstate(state)
 
     state 是在之前的 getstate() 中获得的，setstate()将生成器的内部状态恢复到调用getstate()时的状态。
 
-### random.getrandbits(k)
+#### random.getrandbits(k)
 
-    返回一个带有k个随机位的Python整数。该方法由MersenneTwister生成器提供，其他一些生成器也可以提供它作为API的可选部分。当可用时，getrandbits()允许randrange()处理任意大范围。
+    返回一个带有 k 个随机位的 Python 整数。该方法由 MersenneTwister 生成器提供，其他一些生成器也可以提供它作为 API 的可选部分。当可用时， getrandbits() 允许 randrange() 处理任意大范围。
+
+## 整数方法
+
+#### random.randrange(stop)
+
+#### random.randrange(start, stop[, step])
+
+    返回一个随机的元素从 range(start, stop, step)。它和 choice(range(start, stop, step)) 相等，但不生成一个 range 对象。
+
+    位置参数模式与range()匹配。不应该使用关键字参数，因为函数可能会使用你不期望的方式运行。
+
+    在版本3.2中更改:randrange()对于产生同样的分布式值更为复杂。以前它使用的是一个像int(random()* n)的样式，它可以产生稍微不均匀的分布。
+
+#### randint(a, b)
+
+    返回一个随机的整数 N ,它的范围是 a <= N <= b。别名方法是 randrange(a, b+1)。
+
+## 序例函数
+
+#### random.choice(seq)
+
+    返回一个随机的元素从一个不为空的序例 seq里。如果 seq 为空，则报错 IndexError。
+
+#### random.choices(population, weights=None, *, cum_weights=None, k=1)
+
+    返回一个k大小的元素列表，其中的元素由 population 的填充。如果 population 为空，则报错 IndexError。
+
+    如果指定了一个权重序列，则根据相对权重进行选择。另外，如果给定一个cum_weights序列，则根据累积权重进行选择（可能使用 itertools.accumulate()计算）。例如，相对权重 [10,5,30,5] 和累积权重 [10,15,45,50] 相等。在内部，做选择之前相对权重被转成累积权重，因此，提供累积权重可以节省工作。
+
+    如果没有指定权重或cum_weights，选择的概率是相等的。如果有 weights，则它的长度必需和 population 相等。否则会报错，TypeError。
+
+    权重或cum_weights可以使用任何与random()返回的浮点值进行交互的数值类型。包括整数，浮点数和分数，但没有小数。
+
+#### random.shuffle(x[, random])
+    
+    shuffle:拖着脚走；（笨拙或尴尬地）把脚动来动去；坐立不安；洗（牌）网络随机播放；搅乱；混合
+
+    将序例 x 中的数据顺序打乱。
+
+    可选参数 random 是一个函数返回一个在 [0.0, 1.0)之间的随机浮点数；默认的函数是 random()。
+
+    清洗一个不可变序例，返回一个新的清洗后的例表，使用 sample(x, k=len(x)) 替代。
+
+    注意即使是小的 len(x), x 的总排列数可以比大多数随机数发生器的周期长得多。这意味着长序列的大多数排列永远不会生成。例如，一个长度为2080的序列是在 Mersenne Twister 随机数生成器周期内最大的序列。
+
+#### random.sample(population, k)
+
+    

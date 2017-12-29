@@ -13,5 +13,6 @@
 
 random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作系统提供的源生成随机数。
 
-<font color=#ff0000>警告：</font>
-<font color=red>内容</font>
+警告：这个伪随机数模块不应该用在安全目的。安全或加密可以看 secrets模块。
+
+## 记账功能

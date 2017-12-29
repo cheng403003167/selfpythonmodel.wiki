@@ -16,3 +16,6 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 警告：这个伪随机数模块不应该用在安全目的。安全或加密可以看 secrets模块。
 
 ## 记账功能
+
+random.seed(a=None, version=2)
+    初始化随机数生成器。

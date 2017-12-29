@@ -17,7 +17,7 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
 ## 记账功能
 
-random.seed(a=None, version=2)
+### random.seed(a=None, version=2)
 
     初始化随机数生成器。
 

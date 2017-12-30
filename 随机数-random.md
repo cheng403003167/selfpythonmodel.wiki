@@ -95,4 +95,71 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
     如果样本的大小大于 population的大小，会报一个 ValueError 的错。
 
-    
+## 实值分布
+
+    下面的函数生成具体的实值分布。函数参数以分布方程中相应的变量命名，如常用的数学方法。这些等式中的大多数都可以在任何统计文本中找到。
+
+#### random.random()
+
+    返回下一个在范围 [0.0,1.0) 之间的随机浮点数。
+
+#### random.uniform(a, b)
+
+    返回一个随机浮点数 N ，a、b的大小可互换。
+
+    a,b中大的数可能或不可能包含在随机的范围内是基于方程 a+(b-a)*random() 的。
+
+#### random.triangular(low, high, mode)
+
+    返回一个随机浮点数N，这样 low< = N < =high，并且在这些边界之间有指定的 mode。low 和 high 默认是 0 和 1 。mode 参数默认是界限的中点，对称分布。
+
+#### random.betavariate(alpha, beta)
+
+    贝塔分布。alpha>0和beta>0，返回 0 到 1 之间的浮点数。
+
+#### random.expovariate(lambd)
+
+    指数分布。lambd 是1.0除以期望的平均值。它必需非 0。（参数 lambd 应该叫 lambda ，但 lambda 是python 的关键字）。如果lambd为正，则返回值范围从0到正无穷，如果lambd为负，则从负无穷到0。
+
+#### random.gammavariate(alpha, beta)
+
+    伽马分布。两个参数必需存在且大于 0。
+
+#### random.gauss(mu, sigma)
+
+    高斯分布。mu 是均值，sigma 是标准差。它比 normalvariate()函数稍微快一点。
+
+#### random.lognormvariate(mu, sigma)
+
+    对数正态分布。如果取一个自然对数的正态分布，你会得到一个正态分布，mu 是均值，sigma 是标准差。mu 可以是任何值，sigma 必需是大于 0 的值。
+
+#### random.normalvariate(mu, sigma)
+
+    正态分布。mu 是均值，sigma 是标准差
+
+#### random.vonmisesvariate(mu, kappa)
+
+    mu 是角度的均值，在0到2 *之间的弧度表示，kappa是浓度参数，必需大于等于 0，如果 kappa 等于 0 ，返回的值表示 0 到 2*pi 之间的弧度。
+
+#### random.paretovariate(alpha)
+
+    帕累托分布，alpha是开关分布。
+
+#### random.weibullvariate(alpha, beta)
+
+    威布尔分布。alpha 是尺度参数，beta 是形状参数。
+
+## 另一些生成器
+
+#### class random.SystemRandom([seed])
+
+    这个类使用系统函数 os.urandom() 从操作系统提供的源生成随机数。不是所有系统都能使用。不依赖于软件状态，序列是无法复制的。相应的，seed() 方法无效且被忽略。如果调用 getstate() 和 setstate() 函数会报 NotImplementedError 的错误。
+
+## Notes on Reproducibility
+
+    有时，能够复制伪随机数生成器给出的序列是很有用的。通过重用一个种子值，只要多个线程不运行，就可以从运行中复制相同的序列。
+
+    很多随机模块的算法和方法因为 Python的版本会改变，但有两个方面保证不会改变：
+
+    1.如果增加了一个新的方法，就会提供一个向后兼容的函数。
+    2.生成器的 random()方法将继续产生相同的序列，当兼容的 seed被给予相同的 seed。

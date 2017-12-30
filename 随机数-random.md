@@ -163,3 +163,7 @@ random模块也提供SystemRandom类，使用系统函数 os.urandom() 从操作
 
     1.如果增加了一个新的方法，就会提供一个向后兼容的函数。
     2.生成器的 random()方法将继续产生相同的序列，当兼容的 seed被给予相同的 seed。
+
+
+
+对于 getstate() 和 setstate() 方法的解析：简单来讲, python的random模块生成的随机数并不是真正的随机数, 其内部状态决定了生成的随机数的值. 内部状态可以通过random.getstate()来获取. 每次生成一个随机数之后,内部状态就会改变random.setstate()可以恢复内部状态, 如果内部状态相同,那么生成的随机数也相同.

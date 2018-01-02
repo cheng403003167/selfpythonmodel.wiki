@@ -86,3 +86,140 @@ pickle 模块提供了下例函数：
     从一个打开的文件对象中读取一个 pickled 对象，返回其中指定的重组对象层次结构。这个方法相当于 Unpickler(file).load()。
 
     pickle 的协议版本是自动检测的，所以没有 protocol 参数。
+
+    参数 file 必需有两个方法，一个有整数参数的 read() 方法和一个无参数的 readline() 方法。两个方法应该返回字节。file 可以是一个在磁盘打开的能写入二进制的文件，io.BytesIO 实例。或是符合这个接口的自定义对象。
+
+    可选参数是 fix_imports,encoding 和 errors，这三个参数通常是控制 pickle 生成器兼容 Python2 的。如果 fix_imports 是 true, pickle 将试着去映射 Python2 的名字到 Python3 的名字。encoding 和 errors 决定 pickle 怎么样解码 8字节字符串实例的 Python2 pickled;默认参数是"ASCII" 和 “strict”。
+
+#### pickle.loads(bytes_object,*,fix_imports=True,encoding="ASCII",errors="strict")
+
+    从一个字节对象中读取一个 pickled 对象，返回其中指定的重组对象层次结构。
+
+    pickle 的协议版本是自动检测的，所以没有 protocol 参数。
+
+    可选参数是 fix_imports,encoding 和 errors，这三个参数通常是控制 pickle 生成器兼容 Python2 的。如果 fix_imports 是 true, pickle 将试着去映射 Python2 的名字到 Python3 的名字。encoding 和 errors 决定 pickle 怎么样解码 8字节字符串实例的 Python2 pickled;默认参数是"ASCII" 和 “strict”。
+
+pickle 模块定义了错误：
+
+#### exception pickle.PickleError
+
+    pickling 错误的基础类，它继承了 Exception。
+
+#### exception pickle.PicklingError
+
+    当序例化一个不可序例化的对象时，报这个错误。它继承 PickleError。
+
+#### exception pickle.UnpicklingError
+
+    当反序例化一个对象出现问题时报这个错误，例如数据损坏或安全违规。它继承 PickleError。
+
+    注意，有一些错误在反序例化时也可能出现，包括（但不需要限制）AttributeError,EOFError,ImportError,和 IndexError。
+
+pickle 模块导出两个类，Pickler 和 Unpickler:
+
+#### class pickle.Pickler(file, protocol=None,*,fix_imports=True)
+
+    这需要一个二进制文件来写入一个pickle数据流。
+
+    可选 protocol 参数是一个整数。表示使用 pickle 的哪个版本。支持的版本从0到 HIGHEST_PROTOCOL 。如果不指定，默认使用 DEFAULT_PROTOCOL 的值。如果给一个负值，则使用 HIGHEST_PROTOCOL 的值。
+
+    file 参数必需是有一个 write() 方法的接收单字节的参数。它可以是一个在磁盘打开的能写入二进制的文件，io.BytesIO 实例。或是符合这个接口的自定义对象。
+
+    如果 fix_imports 是 true 和 协议小于 3，pickle 将映射 Python3 的名字到 Python2 的旧模块名，以便于 pickle 数据流在 Python2 是可读。
+
+##### dump(obj)
+
+    将对象序例化后写入文件。
+
+##### persistent_id(obj)
+
+    默认不做任何事情，因此子类可以覆盖它。
+
+    如果persistent_id（）返回None，obj会像平常一样被序例。 任何其他值都会导致Pickler将返回的值作为obj的持久ID发出。 这个持久ID的含义应该由Unpickler.persistent_load（）定义。 请注意，由persistent_id（）返回的值本身不具有持久性ID。
+
+    可以看 Persistence of External Objects 找详细的说明和使用示例。
+
+##### dispatch_table
+
+    pickler对象的dispatch table是可以使用copyreg.pickle（）声明的那种reduce函数的注册表。 它是一个映射，它的键是类，其值是简化函数。 约简函数采用关联类的单个参数，并且应该与__reduce __（）方法符合相同的接口。
+
+    默认情况下，pickler对象不具有dispatch_table属性，而是使用由copyreg模块管理的全局调度表。 但是，要为特定的pickler对象自定义pickling，可以将dispatch_table属性设置为类似于dict的对象。 或者，如果Pickler的子类具有dispatch_table属性，那么这将被用作该类的实例的默认调度表。
+
+    使用案例看 Dispatch Tables。
+
+##### fast
+
+    弃用
+
+    如果你需要更紧凑的 pickles。使用 pickletools.optimize()。
+
+#### class pickle.Unpickler(file,*,fix_imports=True,encoding="ASCII",errors="strict")
+
+    这需要一个二进制文件来读一个pickle数据流。
+
+    可选 protocol 参数是一个整数。表示使用 pickle 的哪个版本。支持的版本从0到 HIGHEST_PROTOCOL 。如果不指定，默认使用 DEFAULT_PROTOCOL 的值。如果给一个负值，则使用 HIGHEST_PROTOCOL 的值。
+
+    file 参数必需是有一个 write() 方法的接收单字节的参数。它可以是一个在磁盘打开的能写入二进制的文件，io.BytesIO 实例。或是符合这个接口的自定义对象。
+
+    如果 fix_imports 是 true 和 协议小于 3，pickle 将映射 Python3 的名字到 Python2 的旧模块名，以便于 pickle 数据流在 Python2 是可读。
+
+##### load()
+
+    从一个打开的文件里读一个 pickled 对象，返回其中指定的重组对象层次结构。
+
+##### persistent_load(pid)
+
+    默认报一个 UnpicklingError 的错误。
+
+    如果定义了，persistent_load() 应该返回一个指定的对象通过持久化的 ID pid。如果遇到无效的持久性ID，报一个 UnpicklingError 的错误。
+
+    详细信息和使用示例看 Persistence of External Objects。
+
+##### find_class(module, name)
+
+    如有必要，导入模块，并返回名为name的对象，其中模块和名称参数是str对象。 请注意，与名称不同，find_class（）也用于查找函数。
+
+    子类可以覆盖这个来获得对什么类型的对象以及它们如何被加载的控制，潜在地降低安全风险。详细信息看 Restricting Globals。
+
+## 什么可以 pickled 和 unpickled ？
+
+下面的类型可以 pickled:
+
+1. None,True,False
+2. 整数，浮点数，复数
+3. 字符串，字节，bytearrays
+4. 元组，列表，集合，仅仅包含可序例的对象的字典
+5. 使用 def 定义的模块，不是 lambda
+6. 在模块顶层的内置函数
+7. 在模块顶层定义的类
+8. __dict__类的实例或调用 __getstate__() 的结果是可序例化的（看 Pickling Class Instances 获取详细信息）
+
+尝试序例化一个不可序例化的对象时会报一个 PicklingError 的错误，当发生这种情况时，一个不期待的字节数可能已经写进了底层文件。试图序例一个高度递归的数据结构可能会超过最大递归深度，会报一个 RecursionError 的错误。你可以小心的设置这个限制通过 sys.setrecursionlimit()。
+
+注意函数（内置和用户定义）是通过名字引用，不是通过值。这意味着只有函数名称被序例化，以及定义该函数的模块名称。函数的代码和它的任何函数属性都不被序例化。 因此，定义模块必须是不可序例化的环境中可导入的，模块必须包含指定的对象，否则会引发异常。
+
+类似地，类也被命名引用序例化，所以在不可序例化环境中的相同限制也适用。 请注意，没有任何类的代码或数据被序例化，因此在下面的示例中，在unpickling环境中不会恢复类属性attr：
+
+这些限制是为什么可序例化的函数和类必须在模块的顶层定义。
+
+同样，当类实例被序例化时，他们的类的代码和数据也不会随之被序例化。 只有实例数据被序例化。 这是有目的地完成的，所以你可以修复类中的错误或者向类中添加方法，并且仍然加载用早期版本的类创建的对象。 如果您计划使用能够查看多个版本的类的对象，则可能需要在对象中添加版本号，以便可以通过类的__setstate __（）方法进行适当的转换。
+
+## Pickling 类实例
+
+在本节中，我们将描述可用于定义，定制和控制如何对实例进行pickle和unpickled的一般机制。
+
+在大多数情况下，不需要额外的代码来使实例可供序例化。默认，pickle将通过内省检索实例的类和属性。当一个类实例不可序例化时，它的 __init__() 方法通常不可调用。默认行为首先创建一个未初始化的实例，然后恢复保存的属性。下面代码显示了这个行为的实现：
+
+    def save(obj):
+        return (obj.__class__,obj.__dict__)
+
+    def load(cls, attributes):
+        obj = cls.__new__(cls)
+        obj.__dict__.update(attributes)
+        return obj
+
+类能通过一个或几个指定的方法改变默认的行为：
+
+#### object.__getnewargs_ex__()
+
+    在协议2和更新版本中，实现__getnewargs_ex __（）方法的类可以规定在取消打开时传递给__new __（）方法的值

@@ -51,10 +51,38 @@ pickling 目前可以使用5个不同的协议。使用的协议越高，就越�
 
 ## 模块接口
 
-序例化一个对象，你可以简单的调用 dumps() 函数。相反的，反序例化一个数据流，调用 loads() 方法。然而，如果你想要更多的控制序例化和反序例化，你能创建分别一个 Pickler 或 Unpickler 对象。
+序例化一个对象，你可以简单的调用 dumps() 函数。相反的，反序例化一个数据流，调用 loads() 方法。然而，如果你想要更多的控制序例化和反序例化，你能分别创建一个 Pickler 或 Unpickler 对象。
 
 pickle模块提供了以下常量：
 
 #### pickle.HIGHEST_PROTOCOL
 
-    
+    一个整数，当前最高的协议版本。该值可以作为协议值传递给函数dump（）和dumps（）以及Pickler构造函数。
+
+#### pickle.DEFAULT_PROTOCOL
+
+    一个整数，表示 pickling 默认的协议版本。可能小于 HIGHEST_PROTOCOL 。当前默认的协议是 3 。一个为 Python3 设计的新协议。
+
+pickle 模块提供了下例函数：
+
+#### pickle.dump(obj, file, protocol=None, *, fix_imports=True)
+
+    将一个对象写进一个文件。这个方法相当于 Pickler(file, protocol).dump(obj)。
+
+    可选 protocol 参数是一个整数。表示使用 pickle 的哪个版本。支持的版本从0到 HIGHEST_PROTOCOL 。如果不指定，默认使用 DEFAULT_PROTOCOL 的值。如果给一个负值，则使用 HIGHEST_PROTOCOL 的值。
+
+    file 参数必需是有一个 write() 方法的接收单字节的参数。它可以是一个在磁盘打开的能写入二进制的文件，io.BytesIO 实例。或是符合这个接口的自定义对象。
+
+    如果 fix_imports 是 true 和 协议小于 3，pickle 将映射 Python3 的名字到 Python2 的旧模块名，以便于 pickle 数据流在 Python2 是可读。
+
+#### pickle.dumps(obj, protocol=None, *,fix_imports=True)
+
+    将对象的 pickle 表示形式作为字节对象返回，而不是将其写入文件。
+
+    参数 protocol 和 fix_imports 和 dump() 函数的一样。
+
+#### pickle.load(file, *,fix_imports=Ture, encoding="ASCII",errors="strict")
+
+    从一个打开的文件对象中读取一个 pickled 对象，返回其中指定的重组对象层次结构。这个方法相当于 Unpickler(file).load()。
+
+    pickle 的协议版本是自动检测的，所以没有 protocol 参数。

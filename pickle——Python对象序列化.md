@@ -222,4 +222,24 @@ pickle 模块导出两个类，Pickler 和 Unpickler:
 
 #### object.__getnewargs_ex__()
 
-    在协议2和更新版本中，实现__getnewargs_ex __（）方法的类可以规定在取消打开时传递给__new __（）方法的值
+    在协议2和更新版本中，实现__getnewargs_ex __（）方法的类可以指定在未 pickle 的情况下传递给__new __（）方法的值。该方法必须返回一对(args,kwargs)，其中 args 是位置参数的元组，kwargs 是一个用于构造对象的命名参数的字典。这些将被传递到 __new__() 方法进行 unpickle。
+
+    如果类的__new__()方法只需要关键字参数，则应该实现此方法。否则，建议兼容实现__getnewargs__()。
+
+#### object.__getnewargs__()
+
+    此方法与__getnewargs_ex__()类似，但只支持位置参数。它必须返回一组参数args，这些参数将被传递给__new__()方法。
+
+    如果定义了 __getnewargs__() 方法，__getnewargs__() 方法就不会调用。
+
+#### object.__getstate__()
+
+    类可以进一步影响其实例的 pickle 方式;如果类定义方法 __getstate__() ，则调用它，将返回的对象作为实例的内容 pickle ，而不是实例字典的内容。如果 __getstate__() 方法不存在，则实例的 __dict__ 将像往常一样被 pickle。
+
+#### object.__setstate__()
+
+    在 unpickle 中，如果类定义 __setstate__() ，则调用 unpickl e状态。在这种情况下，不需要将状态对象作为字典。否则，pickle 状态必须是一个字典，它的条目被分配给新实例的字典。
+
+    注意：如果 __getstate__() 返回一个 False 值，__setstate__() 在 unpickling 时将不会调用。
+
+有关如何使用方法__getstate__()和__setstate__()的更多信息，请参阅 Handling Stateful Objects。

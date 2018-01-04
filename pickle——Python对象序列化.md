@@ -246,4 +246,128 @@ pickle 模块导出两个类，Pickler 和 Unpickler:
 
 注意：在 unpickle 时，可以调用__getattr__()、__getattribute__()或__setattr__()之类的方法。如果这些方法依赖于某些内部不变式，那么类型应该实现__getnewargs__()或__getnewargs_ex__()来建立这样一个不变的;否则，将不会调用__new__()或__init__()。
 
-如我们所见，pickle不直接使用上面描述的方法。实际上，这些方法是实现__reduce__()特殊方法的copy协议的一部分。copy协议提供了一个统一的接口，用于检索pickle和复制对象所需的数据。
+如我们所见，pickle 不直接使用上面描述的方法。实际上，这些方法是实现 __reduce__() 特殊方法的 copy 协议的一部分。copy 协议提供了一个统一的接口，用于检索 pickle 和复制对象所需的数据。
+
+尽管强大，在类中直接实现 __reduce__() 是容易出错的。出于这个原因，类设计人员应该使用高级接口(也就是。在可能的情况下，__getnewargs_ex__()、__getstate__()和__setstate__())。然而，我们将展示使用 __reduce__() 是唯一的选择或导致更高效的 pickling 或两者兼而有之的情况。
+
+#### object.__reduce__()
+
+    接口目前定义如下。__reduce__()方法不接受任何参数，并返回一个字符串，或者最好是一个tuple(返回的对象通常被称为“reduce值”)。
+
+    如果返回一个字符串，则该字符串应该被解释为全局变量的名称。它应该是对象的本地名称相对于它的模块;pickle模块搜索模块名称空间以确定对象的模块。这种行为通常适用于单例。
+
+    当一个元组被返回时，它必须在2到5个项目之间。可选项可以省略，也可以不作为其值提供。每一项的语义学顺序如下:
+
+    1.一个可调用的对象，它将被调用来创建对象的初始版本。
+
+    2.可调用对象的一个元组参数。如果callable不接受任何参数，则必须给出一个空元组。
+
+    3.可选地，对象的状态，将被传递到对象的 __setstate__() 方法，如前所述。如果对象没有这样的方法，那么该值必须是一个字典，并且它将被添加到对象的__dict__属性中。
+
+    4.可选地，一个迭代器(而不是一个序列)产生连续的项。这些项将被添加到对象中，或者使用 obj.append (项)，或者在批处理中使用obj.extend(list_of_items)。这主要用于列表子类，但是其他类可以使用它，只要它们有 append() 和 extend() 方法并具有适当的签名。(是否使用 append() 或 extend() ，取决于使用的 pickle 协议版本以及添加的项的数量，因此必须支持这两个版本。)
+
+    5.可选地，迭代器(不是序列)产生连续的键值对。使用 obj[key]=value 将这些项存储到对象中。这主要用于 dictionary 子类，但是其他类可以使用它，只要它们实现 __setitem__() 。
+
+#### object.__reduce_ex__(protocol)
+
+    或者，可以定义 __reduce_ex__() 方法。唯一的区别是该方法应该采用单个整数参数，即协议版本。在定义时，pickle 将在 __reduce__() 方法上选择它。此外，__reduce__() 自动成为扩展版本的同义词。此方法的主要用途是为旧的 Python 版本提供向后兼容的 reduce 值。
+
+## 扩展对象的持久性
+
+为了对对象持久性的好处，pickle 模块支持对 pickle 数据流之外的对象引用的概念。这些对象由一个持久的 ID 引用，这个 ID 应该是一个字符串的字母数字字符(对于协议0)或只是一个任意对象(对于任何较新的协议)。
+
+pickle 模块未定义此类持久id的解析;它将把该解析委托给 pickler 和 unpickler 、persistent_id() 和 persistent_load() 的用户定义的方法。
+
+为了 pickle 具有外部持久id的对象，pickler 必须具有自定义的 persistent_id() 方法，该方法将对象作为参数，并返回该对象的任何一个或一个持久id。当没有人返回时，pickler只是简单地将对象pickle为正常。当返回一个持久ID字符串时，pickler将把该对象和一个标记一起pickle，以便unpickler将它识别为持久ID。
+
+对于 unpickle 外部对象，unpickler 必须具有自定义 persistent_load() 方法，该方法获取持久ID对象并返回被引用的对象。
+
+这里有一个综合的示例，展示了如何通过引用来使用持久ID来pickle外部对象。
+
+    # Simple example presenting how persistent ID can be used to pickle
+    # external objects by reference.
+    
+    import pickle
+    import sqlite3
+    from collections import namedtuple
+    
+    # Simple class representing a record in our database.
+    MemoRecord = namedtuple("MemoRecord", "key, task")
+    
+    class DBPickler(pickle.Pickler):
+    
+        def persistent_id(self, obj):
+            # Instead of pickling MemoRecord as a regular class instance, we emit a
+            # persistent ID.
+            if isinstance(obj, MemoRecord):
+                # Here, our persistent ID is simply a tuple, containing a tag and a
+                # key, which refers to a specific record in the database.
+                return ("MemoRecord", obj.key)
+            else:
+                # If obj does not have a persistent ID, return None. This means obj
+                # needs to be pickled as usual.
+                return None
+    
+    
+    class DBUnpickler(pickle.Unpickler):
+    
+        def __init__(self, file, connection):
+            super().__init__(file)
+            self.connection = connection
+    
+        def persistent_load(self, pid):
+            # This method is invoked whenever a persistent ID is encountered.
+            # Here, pid is the tuple returned by DBPickler.
+            cursor = self.connection.cursor()
+            type_tag, key_id = pid
+            if type_tag == "MemoRecord":
+                # Fetch the referenced record from the database and return it.
+                cursor.execute("SELECT * FROM memos WHERE key=?", (str(key_id),))
+                key, task = cursor.fetchone()
+                return MemoRecord(key, task)
+            else:
+                # Always raises an error if you cannot return the correct object.
+                # Otherwise, the unpickler will think None is the object referenced
+                # by the persistent ID.
+                raise pickle.UnpicklingError("unsupported persistent object")
+    
+    
+    def main():
+        import io
+        import pprint
+    
+        # Initialize and populate our database.
+        conn = sqlite3.connect(":memory:")
+        cursor = conn.cursor()
+        cursor.execute("CREATE TABLE memos(key INTEGER PRIMARY KEY, task TEXT)")
+        tasks = (
+            'give food to fish',
+            'prepare group meeting',
+            'fight with a zebra',
+            )
+        for task in tasks:
+            cursor.execute("INSERT INTO memos VALUES(NULL, ?)", (task,))
+    
+        # Fetch the records to be pickled.
+        cursor.execute("SELECT * FROM memos")
+        memos = [MemoRecord(key, task) for key, task in cursor]
+        # Save the records using our custom DBPickler.
+        file = io.BytesIO()
+        DBPickler(file).dump(memos)
+    
+        print("Pickled records:")
+        pprint.pprint(memos)
+    
+        # Update a record, just for good measure.
+        cursor.execute("UPDATE memos SET task='learn italian' WHERE key=1")
+    
+        # Load the records from the pickle data stream.
+        file.seek(0)
+        memos = DBUnpickler(file, conn).load()
+    
+        print("Unpickled records:")
+        pprint.pprint(memos)
+    
+    
+    if __name__ == '__main__':
+        main()

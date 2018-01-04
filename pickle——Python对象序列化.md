@@ -243,3 +243,7 @@ pickle 模块导出两个类，Pickler 和 Unpickler:
     注意：如果 __getstate__() 返回一个 False 值，__setstate__() 在 unpickling 时将不会调用。
 
 有关如何使用方法__getstate__()和__setstate__()的更多信息，请参阅 Handling Stateful Objects。
+
+注意：在 unpickle 时，可以调用__getattr__()、__getattribute__()或__setattr__()之类的方法。如果这些方法依赖于某些内部不变式，那么类型应该实现__getnewargs__()或__getnewargs_ex__()来建立这样一个不变的;否则，将不会调用__new__()或__init__()。
+
+如我们所见，pickle不直接使用上面描述的方法。实际上，这些方法是实现__reduce__()特殊方法的copy协议的一部分。copy协议提供了一个统一的接口，用于检索pickle和复制对象所需的数据。

@@ -377,3 +377,72 @@ pickle 模块未定义此类持久id的解析;它将把该解析委托给 pickle
 如果想要自定义某些类的pickle，而不打扰依赖pickle的其他代码，那么可以创建一个带有私有分派表的pickler。
 
 copyreg模块管理的全局调度表可用作copyreg.dispatch_table。因此，你可以选择使用copyreg.dispatch_table 修改后的拷贝。dispatch_table作为一个私有调度表。
+
+例如：
+
+    f = io.BytesIO()
+    p = pickle.Pickler(f)
+    p.dispatch_table = copyreg.dispatch_table.copy()
+    p.dispatch_table[SomeClass] = reduce_SomeClass
+
+创建pickle实例。Pickler带有一个专用的用于处理SomeClass类的专用调度表。另外,代码
+
+    class MyPickler(pickle.Pickler):
+        dispatch_table = copyreg.dispatch_table.copy()
+        dispatch_table[SomeClass] = reduce_SomeClass
+    f = io.BytesIO()
+    p = MyPickler(f)
+
+## 处理状态对象
+
+下面是一个演示如何修改类的pickle行为的示例。TextReader类打开一个文本文件，每次调用readline()方法时，返回行号和行内容。如果一个TextReader实例被pickle，那么除了文件对象成员之外的所有属性都将被保存。当实例unpickle时，该文件将重新打开，并从最后一个位置读取简历。__setstate__()和__getstate__()方法用于实现该行为。
+
+    class TextReader:
+        """Print and number lines in a text file."""
+    
+        def __init__(self, filename):
+            self.filename = filename
+            self.file = open(filename)
+            self.lineno = 0
+    
+        def readline(self):
+            self.lineno += 1
+            line = self.file.readline()
+            if not line:
+                return None
+            if line.endswith('\n'):
+                line = line[:-1]
+            return "%i: %s" % (self.lineno, line)
+    
+        def __getstate__(self):
+            # Copy the object's state from self.__dict__ which contains
+            # all our instance attributes. Always use the dict.copy()
+            # method to avoid modifying the original state.
+            state = self.__dict__.copy()
+            # Remove the unpicklable entries.
+            del state['file']
+            return state
+    
+        def __setstate__(self, state):
+            # Restore instance attributes (i.e., filename and lineno).
+            self.__dict__.update(state)
+            # Restore the previously opened file's state. To do so, we need to
+            # reopen it and read from it until the line count is restored.
+            file = open(self.filename)
+            for _ in range(self.lineno):
+                file.readline()
+            # Finally, save the file.
+            self.file = file
+
+可以这样使用：
+
+   >>> reader = TextReader("hello.txt")
+   >>> reader.readline()
+   '1: Hello world!'
+   >>> reader.readline()
+   '2: I am line number two.'
+   >>> new_reader = pickle.loads(pickle.dumps(reader))
+   >>> new_reader.readline()
+   '3: Goodbye!'
+ 
+## 全局限制

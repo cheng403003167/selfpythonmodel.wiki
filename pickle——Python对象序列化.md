@@ -535,7 +535,7 @@ copyreg模块管理的全局调度表可用作copyreg.dispatch_table。因此，
 
 涉及到的库
 
-copyerg——用于扩展类型的Pickle接口构造函数注册。
+copyreg——用于扩展类型的Pickle接口构造函数注册。
 
 pickletools——用于处理和分析pickle数据的工具。
 

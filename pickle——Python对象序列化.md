@@ -374,3 +374,6 @@ pickle 模块未定义此类持久id的解析;它将把该解析委托给 pickle
 
 ## 调度表
 
+如果想要自定义某些类的pickle，而不打扰依赖pickle的其他代码，那么可以创建一个带有私有分派表的pickler。
+
+copyreg模块管理的全局调度表可用作copyreg.dispatch_table。因此，你可以选择使用copyreg.dispatch_table 修改后的拷贝。dispatch_table作为一个私有调度表。

@@ -446,3 +446,101 @@ copyreg模块管理的全局调度表可用作copyreg.dispatch_table。因此，
    '3: Goodbye!'
  
 ## 全局限制
+
+默认情况下，unpickle 将导入它在 pickle 数据中找到的任何类或函数。对于许多应用程序来说，这种行为是不可接受的，因为它允许 unpickler 输入和调用任意代码。考虑一下这个手工制作的 pickle 数据流在加载时做了什么:
+
+    >>> import pickle
+    >>> pickle.loads(b"cos\nsystem\n(S'echo hello world'\ntR.")
+    hello world
+    0
+
+在本例中，unpickler导入了os.system()函数，然后应用字符串参数“echo hello world”。虽然这个例子是无害的，但是不难想象一个会破坏你的系统的例子。
+
+出于这个原因，您可能希望通过自定义unpickler.find_class()来控制 unpickle 的内容。与它的名称不同的是，unpickler.find_class()在全局(即，请求一个类或一个函数)。因此，可以完全禁止全局限制或将其限制为安全子集。
+
+这里有一个unpickler的例子，它只允许装入构建模块中的几个安全类:
+
+    import builtins
+    import io
+    import pickle
+    
+    safe_builtins = {
+        'range',
+        'complex',
+        'set',
+        'frozenset',
+        'slice',
+    }
+    
+    class RestrictedUnpickler(pickle.Unpickler):
+    
+        def find_class(self, module, name):
+            # Only allow safe classes from builtins.
+            if module == "builtins" and name in safe_builtins:
+                return getattr(builtins, name)
+            # Forbid everything else.
+            raise pickle.UnpicklingError("global '%s.%s' is forbidden" %
+                                         (module, name))
+    
+    def restricted_loads(s):
+        """Helper function analogous to pickle.loads()."""
+        return RestrictedUnpickler(io.BytesIO(s)).load()
+
+我们的unpickler工作的示例用法是:
+
+    >>> restricted_loads(pickle.dumps([1, 2, range(15)]))
+    [1, 2, range(0, 15)]
+    >>> restricted_loads(b"cos\nsystem\n(S'echo hello world'\ntR.")
+    Traceback (most recent call last):
+      ...
+    pickle.UnpicklingError: global 'os.system' is forbidden
+    >>> restricted_loads(b'cbuiltins\neval\n'
+    ...                  b'(S\'getattr(__import__("os"), "system")'
+    ...                  b'("echo hello world")\'\ntR.')
+    Traceback (most recent call last):
+      ...
+    pickle.UnpicklingError: global 'builtins.eval' is forbidden
+
+正如我们的例子所示，你必须小心你所允许的 unplicked 的东西。因此，如果安全性是一个问题，您可能需要考虑其他替代方法，例如xmlrpc.client中的编组API或第三方解决方案。
+
+## 性能
+
+最近版本的pickle协议(从协议2和向上)为几个常见的特性和内置类型提供了高效的二进制编码。另外，pickle模块有一个用C编写的透明优化器。
+
+## 例子
+
+一个简单的使用 dump()和load()函数的代码：
+
+    import pickle
+    
+    # An arbitrary collection of objects supported by pickle.
+    data = {
+        'a': [1, 2.0, 3, 4+6j],
+        'b': ("character string", b"byte string"),
+        'c': {None, True, False}
+    }
+    
+    with open('data.pickle', 'wb') as f:
+        # Pickle the 'data' dictionary using the highest protocol available.
+        pickle.dump(data, f, pickle.HIGHEST_PROTOCOL)
+
+下面的例子是读 pickled 的数据
+
+    import pickle
+    
+    with open('data.pickle', 'rb') as f:
+        # The protocol version used is detected automatically, so we do not
+        # have to specify it.
+        data = pickle.load(f)
+
+涉及到的库
+
+copyerg——用于扩展类型的Pickle接口构造函数注册。
+
+pickletools——用于处理和分析pickle数据的工具。
+
+shelve——索引的数据库对象;使用 pickle。
+
+copy——浅层和深的对象复制。
+
+marshal——高性能的内置类型的序列化。

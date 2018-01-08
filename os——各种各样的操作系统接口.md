@@ -63,3 +63,135 @@
 #### os.environb
 
     environ 的字节版：将环境表示为字节字符串的映射对象。environ 和 environb 是同步的（修改 environ 也会更新 environb，反之也一样）。
+
+    environb 仅仅只在 supports_bytes_environ 为 True 时可用。
+
+#### os.chdir(path)
+#### os.fchdir(fd)
+#### os.getcwd()
+
+    以上方法描述在 Files and Directories。
+
+#### os.fsencode(filename)
+
+    将类似路径的文件名与“surrogateescape”错误处理程序(或“严格”)编码到文件系统中;返回字节不变。
+
+    fsdecode() 是这个方法的反转。
+
+    增加支持实现 os.PathLike 接口。
+
+#### os.fsdecode(filename)
+
+    从“surrogateescape”错误处理程序(或在Windows上“严格”)中从文件系统中解码类似路径的文件名;返回str不变。
+
+    fsencode() 是这个方法的反转。
+
+    增加支持实现 os.PathLike 接口。
+
+#### os.fspath(path)
+
+    返回路径的文件系统表示。
+
+    如果传入了str或字节，那么它将保持不变。否则，调用__fspath__()，只要它是一个str或bytes对象，它的值就会返回。在所有其他情况下，都报TypeError。
+
+#### class os.PathLike
+
+    表示文件系统路径的对象的抽象基类，例如，pathlib.PurePath。
+
+    abstractmethod __fspath__()
+
+        返回路径的文件系统表示。
+
+        该方法应该只返回一个str或字节对象，首选项是str。
+
+#### os.getenv(key,default=None)
+
+    如果环境变量 key 存在，返回它的值，不存在返回 default 的值。key,default 和 返回值是字符串。
+
+    在 Unix，keys 和 value 被 sys.getfilesystemencoding() 解码和“surrogateescape”错误处理程序。如果你想使用不同的编码，使用 os.getenvb()。
+
+    可利用：更多的是在 Unix,Windows。
+
+#### os.getenvb(key,default=None)
+
+    如果环境变量 key 存在，返回它的值，不存在返回 default 的值。key,default 和 返回值是字节。
+
+    getenvb() 仅仅在 supports_bytes_environ 为 True 时可用。
+
+    可利用：更多的是在 Unix。
+
+#### os.get_exec_path(env=None)
+
+    返回将在启动进程时搜索命名可执行文件的目录列表，类似于shell。在指定的时候，env应该是一个环境变量字典来查找路径。默认情况下，当env为None时，使用 environ。
+
+#### os.getegid()
+
+    返回当前进程的有效组id。这对应于在当前进程中执行的文件上的“set id”位。
+
+    可利用：Unix
+
+#### os.geteuid()
+
+    返回当前程序的有效用户 id。
+
+    可利用：Unix。
+
+#### os.getgid()
+
+    返回当前程序的组 id。
+
+    可利用：Unix。
+
+#### os.getgrouplist(user,group)
+
+    用户所属的组id返回列表。如果组不在列表中，则包括;通常，组被指定为用户密码记录中的组ID字段。
+
+    可利用：Unix。
+
+#### os.getgroups()
+
+    与当前进程相关联的补充组id的返回列表。
+
+    可利用：Unix。
+
+    注意：在 Mac OS X 里，getgroups() 的行为和在 Unix 平台里的不同。如果Python解释器是基于10.5或更早的部署目标构建的，getgroup()返回与当前用户进程关联的有效组id列表。此列表仅限于系统定义的条目数，通常为16，并且如果有适当的特权可以通过调用setgroups()进行修改。如果使用大于10.5的部署目标构建，getgroups()将返回与该进程的有效用户id关联的用户的当前组访问列表。组访问列表可能在流程的生命周期内更改，它不受对setgroups()的调用的影响，它的长度不限于16。可以通过sysconfig . get_config_var()获得部署目标值，MACOSX_DEPLOYMENT_TARGET。
+
+#### os.getlogin()
+
+    返回登录到进程控制终端的用户的名称。在大多数情况下，使用环境变量LOGNAME或USERNAME来查找用户是谁，或pwd.getpwuid(os.getuid())[0]来获取当前真实用户id的登录名更有用。
+
+    可利用：Unix,Windows。
+
+#### os.getpgid(pid)
+
+    用进程id pid返回进程的进程组id。如果pid为0，则返回当前进程的进程组id。
+
+    可利用：Unix。
+
+#### os.getpgrp()
+
+    返回当前程序组的 id。
+
+    可利用：Unix。
+
+#### os.getpid()
+
+    返回当前程序 id。
+
+#### os.getppid()
+
+    返回父进程id。当父进程退出时，在Unix上返回的id是init进程(1)中的一个，在Windows上它仍然是相同的id，这可能已经被另一个进程重用了。
+
+    可利用：Unix,Windows。
+
+#### os.getpriority(which,who)
+
+    计划调度优先级。值 which 是PRIO_PROCESS、PRIO_PGRP或PRIO_USER其中一个，以及 who 被解释为与哪个(PRIO_PROCESS的进程标识符、PRIO_PGRP的进程组标识符、PRIO_USER的用户ID)相关。who表示(分别)调用进程、调用进程的进程组或调用进程的实际用户ID的零值。
+
+    可利用：Unix。
+
+#### os.PRIO_PROCESS
+#### os.PRIO_PGRP
+#### os.PRIO_USER
+
+    

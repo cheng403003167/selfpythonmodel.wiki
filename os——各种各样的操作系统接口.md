@@ -16,4 +16,12 @@
 
 #### exception os.error
 
-    
+    内置 OSError 的别名
+
+#### os.name
+
+    操作系统提供的名字。有下面几个名字：'posix','nt','java'。
+
+    sys.platform 的粒度更细。os.uname()提供了系统相关的版本信息。platform 模块提供了系统的详细信息。
+
+## 文件名

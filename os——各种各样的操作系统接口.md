@@ -58,4 +58,8 @@
 
     如果没有 putenv()，可以将此映射的修改副本传递给适当的流程创建函数，以使子进程使用修改后的环境。
 
-    如果平台支持 unsetenv()函数，你如删除映射里的项到未设置的环境变量。当 os.environ 里的项被删除时，unsetenv() 将自动调用，
+    如果平台支持 unsetenv()函数，你如删除映射里的项到未设置的环境变量。当 os.environ 里的项被删除时，unsetenv() 将自动调用，删除的方法有 pop() 和 clear()。
+
+#### os.environb
+
+    environ 的字节版：将环境表示为字节字符串的映射对象。environ 和 environb 是同步的（修改 environ 也会更新 environb，反之也一样）。

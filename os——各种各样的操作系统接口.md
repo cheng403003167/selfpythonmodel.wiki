@@ -230,4 +230,41 @@
 
     注意：在一些平台，包括 FreeBSD 和 Mac OS X，设置 environ 可能造成内存泻漏。阅读 putenv 的系统文档。
 
+    当 putenv() 被支持时，对项目 os.environ 的赋值会自动转换为对 putenv() 的相应调用;然而，调用 putenv() 不更新 os.environ，所以它实际上更适合分配给 os.environ 的项目。
+
+#### os.setegid(egid)
+
+    设置当前程序的有效 id 组。
+
+    可利用：Unix。
+
+#### os.seteuid(euid)
+
+    设置当前程序的有效用户 id。
+
+    可利用：Unix。
+
+#### os.setgid(gid)
+
+    设置当前程序的 id 组。
+
+    可利用：Unix。
+
+#### os.setgroups(groups)
+
+    设置与当前进程关联的补充组id列表到 groups。groups 必需是一个列表，列表里的每一项必需是整数。此操作通常只对超级用户可用。
+
+    可利用：Unix。
+
+    注意：在Mac OS X上，组的长度可能不会超过系统定义的有效组id的最大数量，通常为16。查看 getgroups() 的文档，它可能不会返回与调用
+ setgroups() 相同的组列表。
+
+#### os.setpgrp()
+
+    调用系统调用setpgrp()或setpgrp(0,0)，这取决于实现了哪个版本(如果有的话)。参见Unix手册中的语义。
+
+    可利用：Unix。
+
+#### os.setpgid(pid,pgrp)
+
     

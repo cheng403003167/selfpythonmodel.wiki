@@ -194,4 +194,40 @@
 #### os.PRIO_PGRP
 #### os.PRIO_USER
 
+    getpriority() 和 setpriority() 的参数。
+
+    可利用：Unix。
+
+#### os.getresuid()
+
+    返回一个元组(ruid, euid, suid)，表示当前进程的真实、有效和保存的用户id。
+
+    可利用：Unix。
+
+#### os.getresgid()
+
+    返回一个tuple (rgid, egid, sgid)，表示当前进程的真实、有效和保存的组id。
+
+    可利用：Unix。
+
+#### os.getuid()
+
+    返回当前程序真实的用户id。
+
+    可利用：Unix。
+
+#### os.initgroups(username,gid)
+
+    调用系统initgroups()来初始化组访问列表，其中包含指定用户名的所有组，加上指定的组id。
+
+    可利用：Unix。
+
+#### os.putenv(key,value)
+
+    设置环境变量名 key 的值为 value。对环境的这些更改会影响从os.system()、popen()或fork()和execv()开始的子进程。
+
+    可利用：大部分在 Unix,和 Windows。
+
+    注意：在一些平台，包括 FreeBSD 和 Mac OS X，设置 environ 可能造成内存泻漏。阅读 putenv 的系统文档。
+
     

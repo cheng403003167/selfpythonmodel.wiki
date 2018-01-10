@@ -321,4 +321,196 @@
  
 #### os.strerror(code)
 
-    返回在 code 里错误代码的错误信息。
+    返回在 code 里错误代码的错误信息。在平台里 strerror() 返回 Null。当传一个未知错误数字时，报 ValueError。
+
+#### os.supports_bytes_environ
+
+    如果本机 OS 环境为字节，返回 True。Windows 为 False。
+
+#### os.umask(mask)
+
+    设置当前数字umask并返回之前的umask。
+
+#### os.uname()
+
+    返回当前操作系统的信息。返回值是一个对象，有5个属性：
+
+        sysname —— 操作系统名
+
+        nodename —— 网络上机器的名称。
+
+        release —— 操作系统版本。
+
+        version —— 操作系统版本。
+
+        machine —— 硬件标识符
+
+    为了向后兼容，这个对象是可迭代的，行为像包含了 sysname,nodename,release,version,machine 的元组。
+
+    一些系统将节点名截断为8个字符或指向主导组件;获取主机名的更好方法是socket.gethostname()，甚至是socket.gethostbyaddr(socket.gethostname())。
+
+    可利用：Unix。
+
+#### os.unsetenv(key)
+
+    不设置（删除）环境变量名 key。对环境的这些更改会影响从os.system()、popen()或fork()和execv()开始的子进程。
+
+    当支持 unsetenv() 时，删除 os.environ 里的项自动调用 unsetenv()；然而，调用 unsetenv() 不更新 os.environ，因此，删除os. environment上的条目实际上更可取。
+
+    可利用：Unix,Windows。
+
+## 创建文件对象
+
+    这个方法创建新的文件对象。（看 open() 文件描述）。
+
+#### os.fdopen(fd,*args,**kwargs)
+
+    返回连接到文件描述符fd的打开文件对象。这是open()内置函数的别名，并接受相同的参数。惟一的区别是，fdopen()的第一个参数必须始终是整数。
+
+## 文件描述符操作
+
+这些函数使用文件描述符引用的I/O流进行操作。
+
+文件描述符是与当前进程打开的文件对应的小整数。例如，标准输入通常是文件描述符0，标准输出是1，标准错误是2。由一个过程打开的进一步文件将被分配3、4、5等等。“文件描述符”这个名称有点欺骗性;在Unix平台上，套接字和管道也被文件描述符引用。
+
+fileno()方法可以在需要时获取与文件对象关联的文件描述符。注意，直接使用文件描述符将绕过文件对象方法，忽略诸如数据内部缓冲等方面。
+
+#### os.close(fd)
+
+    关闭文件描述 fd。
+
+    注意：此函数用于低级I/O，必须应用于os.open()或pipe()返回的文件描述符。要关闭由内置函数open()或popen()或fdopen()返回的“file对象”，请使用它的close()方法。
+
+#### os.closerange(fd_low,fd_high)
+
+    关闭从 fd_low(包含) 到 fd_high(不包含) 的文件描述，忽略错误。等于下面代码（但更快）:
+
+    for fd in range(fd_low,fd_high):
+
+        try:
+
+            os.close(fd)
+
+        except OSError:
+
+            pass
+
+#### os.device_encoding(fd)
+
+    如果它连接到终端,返回一个字符串,该字符串描述与fd相关联的设备的编码;否则返回 None。
+
+#### os.dup(fd)
+
+    返回文件描述符 fd 的一个副本。新文件描述是不可继承的。
+
+    在 Windows，当复制一个标准流时（0:stdin,1:stdout,2:stderr），新文件描述是可继承的。
+
+#### os.dup2(fd,fd2,inheritable=True)
+
+    复制文件描述 fd 到 fd2，在必要时关闭后者。fd2 默认是可继承的，如果 inheritable 是 False 则不可继承。
+
+#### os.fchmod(fd,mode)
+
+    将fd提供的文件模式更改为数值模式。请参阅chmod()的文档以获取模式的可能值。在Python 3.3中，这相当于os。chmod(fd,模式)。
+
+    可利用：Unix。
+
+#### os.fchown(fd,uid,gid)
+
+    将fd提供的文件的所有者和组id更改为数字uid和gid。要保持其中一个id不变，将其设置为-1。参见chown()。在Python 3.3中，这相当于os。chown(fd, uid, gid)。
+
+    可利用：Unix。
+
+#### os.fdatasync(fd)
+
+    用文件描述符fd将文件写入磁盘。不强制更新元数据。
+
+    可利用：Unix。
+
+    注意：这个方法不能在 MacOS 使用。
+
+#### os.fpathconf(fd,name)
+
+    返回与打开文件相关的系统配置信息。name 指定要检索的配置值。系统值的名称可能是一个字符串;name 是一个指定的标准数字（POSIX 1,Unix 95,Unix 98,and others）。一些平台还定义了其他名称。在pathconf_names字典中给出了主机操作系统已知的名称。对于不包含在映射中的配置变量，也可以通过传递一个整数来表示名称。
+
+    如果 name 是一个未知的字符串，ValueError。如果主机系统不支持特定的名称值，即使它包含在pathconf_names中，OSError,errno.EINVAL
+
+    在 Python 3.3 中 ，它等于 os.pathconf(fd,name)。
+
+    可利用:Unix。
+
+#### os.fstat(fd)
+
+    获取文件描述 fd 的状态，返回一个 stat_result 对象。
+
+    在 Python 3.3 中，这个等于 os.stat(fd)。
+
+    可以看 stat() 方法。
+
+#### os.fstatvfs(fd)
+
+    返回有关包含与文件描述符fd相关的文件的文件系统的信息，如statvfs()。在Python 3.3中，这相当于os.statvfs(fd)。
+
+    可利用：Unix。
+
+#### os.fsync(fd)
+
+    用文件描述符fd将文件写入磁盘。在Unix上，这称为本机fsync()函数;在Windows上，MS _commit()函数。
+
+    如果您从一个缓冲的Python文件对象f开始，首先执行f.flush()，然后执行os.fsync(f.fileno())，以确保将与f关联的所有内部缓冲区写入磁盘。
+
+    可利用：Unix,Windows。
+
+#### os.ftruncate(fd,length)
+
+    截断与文件描述符fd相对应的文件，以便它的长度最多为字节。在Python 3.3中，这相当于os.truncate(fd,length)。
+
+    可利用：Unix,Windows。
+
+#### os.get_blocking(fd)
+
+    获取文件描述符的阻塞模式:如果 O_NONBLOCK 设置了，为 False。如果没有设置，为 True。
+
+    看 set_blocking() 和 socket.socket.setblocking()。
+
+    可利用：Unix。
+
+#### os.isatty(fd)
+
+    如果文件描述符 fd 打开了和连接了一个 tty(-like) 返回 True，否则返回 False。
+
+#### os.lockf(fd,cmd,len)
+
+    应用，测试或删除一个打开的文件描述 POSIX 锁。fd 是一个打开的文件描述符。cmd 指使用的命令，可以是 F_LOCK,F_TLOCK,F_UNLCK 或 F_TEST。len 指要锁定的文件的部分。
+
+    可利用：Unix。
+
+#### os.F_LOCK
+
+#### os.F_TLOCK
+
+#### os.F_ULOCK
+
+#### os.F_TEST
+
+    指定要使用什么动作lockf()的标志。
+
+    可利用：Unix。
+
+#### os.lseek(fd,pos,how)
+
+    将文件描述符fd的当前位置设置为定位pos，修改方式为:SEEK_SET或0来设置相对于文件开头的位置;SEEL_CUR 或 1 是设置相对于当前位置；SEEK_END 或 2 设置相对于文件结尾。以字节为单位返回新的游标位置，从开始处开始。
+
+#### os.SEEK_SET
+
+#### os.SEEK_CUR
+
+#### os.SEEK_END
+
+    lseek() 方法的参数。它们的值是 0，1，2。
+
+#### os.open(path,flags,mode=0o777,*,dir_fd=None)
+
+    打开文件路径，并根据 flag 设置不同的 flag ，并可能根据 mode 设置其 mode 。当计算 mode 时，当前的 umask 值首先被屏蔽。返回一个新文件描述符，这个描述符是不可继承的。
+
+    对 flag 和 mode 值的描述，看 C 文档；flag 常量(比如O_RDONLY和O_WRONLY)是在os模块中定义的。

@@ -267,4 +267,58 @@
 
 #### os.setpgid(pid,pgrp)
 
-    
+    调用系统调用setpgid()，将id为id的进程组id设置为id pgrp的进程组。参见Unix手册中的语义。
+
+    可利用：Unix。
+
+#### os.setpriority(which,who,prioity)
+
+    设置程序调度优先级。值 which 是 PRIO_PROCESS,PRIO_PGRP或PRIO_USER。who 是和 which 相对的（一个程序对应 PRIO_PROCESS，程序组对应 PRIO_PGRP，用户 ID 对应 PRIO_USER）。零值的 who 表示调用程序，程序组，或用户的真实 ID。priority 是-20到19间的值。默认是0；低优先级会导致更有利的调度。
+
+    可利用：Unix。
+
+#### os.setregid(rgid,egid)
+
+    设置当前程序的真实有效的 id 组。
+
+    可利用：Unix。
+
+#### os.setresgid(rgid,egid,sgid)
+
+    设置当前进程的真实、有效和保存的组id。
+
+    可利用：Unix。
+
+#### os.setresuid(ruid,euid,suid)
+
+    设置当前进程的真实、有效和保存的用户id。
+
+    可利用：Unix。
+
+#### os.setreuid(ruid,euid)
+
+    设置当前程序的真实有效的用户 id。
+
+    可利用：Unix。
+
+#### os.getsid(pid)
+
+    调用系统调用 getsid()。
+
+    可利用：Unix。
+
+#### os.setsid()
+
+    调用系统调用 setsid()。
+
+    可利用：Unix。
+
+#### os.setuid(uid)
+
+    设置当前程序的用户 id。
+
+    可利用：Unix。
+ 
+#### os.strerror(code)
+
+    返回在 code 里错误代码的错误信息。

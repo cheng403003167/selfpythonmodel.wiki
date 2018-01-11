@@ -513,4 +513,78 @@ fileno()方法可以在需要时获取与文件对象关联的文件描述符。
 
     打开文件路径，并根据 flag 设置不同的 flag ，并可能根据 mode 设置其 mode 。当计算 mode 时，当前的 umask 值首先被屏蔽。返回一个新文件描述符，这个描述符是不可继承的。
 
-    对 flag 和 mode 值的描述，看 C 文档；flag 常量(比如O_RDONLY和O_WRONLY)是在os模块中定义的。
+    对 flag 和 mode 值的描述，看 C 文档；flag 常量(比如O_RDONLY和O_WRONLY)是在os模块中定义的。特别是，在Windows中添加O_BINARY需要以二进制模式打开文件。
+
+    这个方法支持相对路径和 dir_fd 参数。
+
+    注意：此函数用于低级I/O。对于正常使用，使用内置函数open()，它返回一个带有read()和write()方法(以及更多)的文件对象。要在文件对象中封装文件描述符，请使用fdopen()。
+
+下面的常量是指向open()函数的flags参数的选项。它们可以使用位或运算符 | 进行组合。有些在所有平台上都没有。要了解它们的可用性和使用情况，请参考Unix上的open(2)手册页或Windows上的MSDN。
+
+#### os.O_RDONLY
+
+#### os.O_WRONLY
+
+#### os.O_RDWR
+
+#### os.O_APPEND
+
+#### os.O_CREAT
+
+#### os.O_EXCL
+
+#### os.O_TRUNC
+
+    上面的常量在 Unix 和 Windows 里可用。
+
+#### os.O_DSYNC
+
+#### os.O_RSYNC
+
+#### os.O_SYNC
+
+#### os.O_NDELAY
+
+#### os.O_NONBLOCK
+
+#### os.O_NOCTTY
+
+#### os.O_CLOEXEC
+
+    上面的常量仅仅在 Unix 里可用。
+
+#### os.O_BLNARY
+
+#### os.O_NOINHERIT
+
+#### os.O_SHORT_LIVED
+
+#### os.O_TEMPORARY
+
+#### os.O_RANDOM
+
+#### os.O_SEQUENTIAL
+
+#### os.O_TEXT
+
+    上面的常量仅仅在 Windows 里可用。
+
+#### os.O_ASYNC
+
+#### os.O_DIRECT
+
+#### os.O_DIRECTORY
+
+#### os.O_NOFOLLOW
+
+#### os.O_NOATIME
+
+#### os.O_PATH
+
+#### os.O_TMPFILE
+
+#### os.O_SHLOCK
+
+#### os.O_EXLOCK
+
+    上面的常量是扩展，如果它们不是由C库定义的，则不存在。

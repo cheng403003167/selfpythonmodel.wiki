@@ -609,3 +609,50 @@ fileno()方法可以在需要时获取与文件对象关联的文件描述符。
 
     可利用：Unix。
 
+#### os.posix_fallocate(fd,offset,len)
+
+    确保为fd指定的文件分配足够的磁盘空间，从偏移量开始，并继续使用len字节。
+
+    可利用：Unix。
+
+#### os.posix_fadvise(fd,offset,len,advice)
+
+    声明意图访问特定模式中的数据，从而允许内核进行优化。该建议适用于由fd指定的文件区域，从偏移量开始，并继续使用len字节。advice 可能的值是：POSIX_FADV_NORMAL,POSIX_FADV_SEQUENTIAL,POSIX_FADV_RANDOM,POSIX_FADV_NOREUSE,POSIX_FADV_WILLNEED,POSIX_FADV_DONTNEED。
+
+    可利用：Unix。
+
+#### os.POSIX_FADV_NORMAL
+
+#### os.POSIX_FADV_SEQUENTIAL
+
+#### os.POSIX_FADV_RANDOM
+
+#### os.POSIX_FADV_NOREUSE
+
+#### os.POSIX_FADV_WILLNEED
+
+#### os.POSIX_FADV_DONTNEED
+
+    在 posix_fadvise() 是可用在参数 advice 的值指定可能使用的访问模式。
+
+    可利用:Unix。
+
+#### os.pread(fd,buffersize,offset)
+
+    从文件描述符，fd，在偏移位置读取。它将读取到buffersize的字节数。文件偏移量保持不变。
+
+    可利用：Unix。
+
+#### os.pwrite(fd,str,offset)
+
+    将bytestring写入文件描述符，fd，从偏移量，保持文件偏移量不变。
+
+    可利用：Unix。
+
+#### os.read(fd,n)
+
+    从文件描述符里最多读取 n 个字节。返回包含读取字节的字节字符串。如果已达到fd引用的文件的末尾，则返回一个空的字节对象。
+
+    注意： 此函数用于低级I/O，必须应用于os.open()或pipe()返回的文件描述符。读取由内置函数open()或popen()或fdopen()或sys所返回的“file对象”。stdin，使用它的read()或readline()方法。
+
+    3.5版的改变：如果系统调用被中断，而信号处理程序没有引发异常，则该函数现在重试系统调用，而不是引发InterruptedError异常。

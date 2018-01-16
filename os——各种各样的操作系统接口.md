@@ -656,3 +656,367 @@ fileno()方法可以在需要时获取与文件对象关联的文件描述符。
     注意： 此函数用于低级I/O，必须应用于os.open()或pipe()返回的文件描述符。读取由内置函数open()或popen()或fdopen()或sys所返回的“file对象”。stdin，使用它的read()或readline()方法。
 
     3.5版的改变：如果系统调用被中断，而信号处理程序没有引发异常，则该函数现在重试系统调用，而不是引发InterruptedError异常。
+
+#### os.sendfile(out,in,offset,count)
+
+#### os.sendfile(out,in,offset,count,[headers,][trailers,]flags=0)
+
+    从文件描述符 in 到文件描述符 out 的复制计数字节从偏移量开始。返回发送的字节数。当EOF达到返回0时。
+
+    第一个函数是全平台支持的。
+
+    在 Linux，如果 offset 是 None。从当前位置 in 读取字节并更新位置。
+
+    第二个函数可能在 Mac OS X 和 FreeBSD 里可用，header和trailers是在写入数据之前和之后编写的任意的缓冲区序列。返回的值和第一个函数相同。
+
+    在 Mac OS X 和 FreeBSD ，值为0的值指定发送到到达结束时为止。
+
+    所有平台都支持socket作为文件描述符，有些平台允许其他类型(如常规文件、管道)。
+
+    跨平台的应用不应该使用 headers，trailers和 flags 参数。
+
+    可利用：Unix。
+
+    注意：对sendfile()的高级包装器()，看 socket.socket.sendfile()。
+
+#### os.set_blocking(fd,blocking)
+
+    设置指定文件描述符的阻塞模式。如果阻塞为False，则设置O_NONBLOCK标志，否则清除标记。
+
+    可以看 get_blocking() 和 socket.socket.setblocking()。
+
+#### os.SF_NOBIDKIO
+
+#### os.SF_MNOWAIT
+
+#### os.SF_SYNC
+
+    函数 sendfile() 的参数，如果支持。
+
+    可利用：Unix。
+
+#### os.readv(fd,buffers)
+
+    从文件描述符fd读取一些可变的字节，比如对象缓冲区。readv()将数据传输到每个缓冲区，直到它被填满，然后转移到序列中的下一个缓冲区来保存其余的数据。readv()返回读取的字节总数(可能小于所有对象的总容量)。
+
+    可利用：Unix。
+
+#### os.tcgetpgrp(fd)
+
+    返回与fd指定的终端相关联的进程组(开放文件描述符由os.open()返回)。
+
+    可利用：Unix。
+
+#### os.tcsetpgrp(fd,pg)
+
+    设置与fd指定的终端相关联的进程组(由os.open()返回的开放文件描述符)到pg。
+
+    可利用：Unix。
+
+#### os.ttyname(fd)
+
+    返回一个字符串，该字符串指定与文件描述符fd相关联的终端设备。如果fd与终端设备无关，则会引发异常。
+
+    可利用：Unix。
+
+#### os.write(fd,str)
+
+    在str到文件描述符fd中写入bytestring。返回实际写入的字节数。
+
+    注意：此函数用于低级I/O，必须应用于os.open()或pipe()返回的文件描述符。使用内置函数open()或popen()或fdopen()或sys来编写“file对象”。stdout或系统。stderr，使用它的write()方法。
+
+#### os.writev(fd,buffers)
+
+    将缓冲区的内容写入文件描述符fd。缓冲区必须是一个字节类对象的序列。缓冲区是按数组顺序处理的。第一个缓冲区的所有内容都是在进行第二个缓冲区之前编写的，等等。操作系统可以设置一个限制(sysconf()值SC_IOV_MAX)，用于可使用的缓冲区的数量。
+
+    writev()将每个对象的内容写入文件描述符，并返回写入的总字节数。
+
+    可利用：Unix。
+
+## 查询终端的大小
+
+#### os.get_terminal_size(fd=STDOUT_FILEND)
+
+    返回终端窗口的尺寸(columns,lines)。
+
+    可选参数fd(默认STDOUT_FILENO，或标准输出)指定应该查询哪个文件描述符。
+
+    如果文件描述符 fd 没有连接终端，报 OSError 错误。
+
+    shutil.get_terminal_size() 是一个高级函数，一般情况下使用它。os.get_terminal_size 是一个低级的实现。
+
+    可利用：Unix,Windows。
+
+#### class os.terminal_size
+
+    一个元组，(columns,lines)表示终端窗口尺寸。
+
+    columns
+
+        终端窗口的宽度
+
+    lines
+
+        终端窗口的高度
+
+## 继承的文件描述符
+
+一个文件描述符有一个 “inheritable” 的标志表明这个文件描述符是否能被子进程继承。从3.4版开始，文件描述符创建时默认不可继承。
+
+在 UNIX，不可继承的文件描述符在执行新程序时被关闭在子进程中。其他文件描述符是继承的。
+
+在 Windows，在子进程中，除了标准流(文件描述符0、1和2:stdin、stdout和stderr)之外，不可继承的句柄和文件描述符是封闭的，它们总是继承的。使用 spawn*函数，所有继承的句柄和所有可继承的文件描述符都是继承的。使用 subprocess 模块，除了标准流之外的所有文件描述符都是关闭的，并且只有当close_fds参数为False时，可继承的句柄才会被继承。
+
+#### os.get_inheritable(fd)
+
+    获取指定文件描述符的 "inheritable" 标志（一个布尔值）。
+
+#### os.set_inheritable(fd,inheritable)
+
+    对指定的文件描述符设置 "inheritable" 标志。
+
+#### os.get_handle_inheritable(handle)
+
+    获取指定句柄的 "inheritable" 标志（一个布尔值）。
+
+    可利用：Windows。
+
+#### os.set_handle_inheritable(handle,inheritable)
+
+    对指定的句柄设置 "inheritable" 标志。
+
+    可利用：Windows。
+
+## 文件和目录
+
+在一些 Unix 平台，一些方法支持一个或更多的特性：
+
+指定文件描述符：对于一些方法，path 参数不仅仅是一个字符串，也可以是一个文件描述符。然后，函数将对描述符所引用的文件进行操作。(对于POSIX系统，Python将调用f…版本的功能。)
+
+您可以使用 os.supports_fd 检查在您的平台上是否可以指定path作为文件描述符。如果不可用，则使用它将引发 NotImplementedError。
+
+如果该函数还支持 dir_fd 或 follow_symlinks 参数，则在提供路径作为文件描述符时指定其中之一是错误的。
+
+路径相对于目录描述符：如果 dir_fd 不是 None，那么它应该是一个指向目录的文件描述符，操作的路径应该是相对的; path 将相对于该目录。如果 path 是绝对的，那么 dir_fd 将被忽略。(对于 POSIX 系统，Python将调用…或f……在版本的功能。)
+
+您可以使用 os.supports_dir_fd 检查您的平台上是否支持 dir_fd 。如果不可用，则使用它将引发 NotImplementedError。
+
+不遵循符号链接：如果 follow_symlinks 是 False，并且运行的路径的最后一个元素是一个符号链接，函数将在符号链接本身上运行，而不是链接指向的文件。(对于POSIX系统，Python将调用l…版本的功能。)
+
+您可以使用 os.supports_follow_symlinks 检查您的平台上是否支持 follow_symlinks 。如果不可用，则使用它将引发 NotImplementedError。
+
+#### os.access(path,mode,*,dir_fd=None,effective_ids=False,follow_symlinks=True)
+
+    使用真实的uid/gid来测试访问路径。注意，大多数操作将使用有效的uid/gid，因此，在suid/sgid环境中可以使用这个例程来测试调用用户是否具有指定的路径访问权。mode 应该是F_OK来测试路径的存在，或者它可以是一个或多个R_OK、W_OK和X_OK来测试权限。如果允许访问，则返回True，否则为False。有关更多信息，请参见Unix man页面访问(2)。
+
+该函数可以支持指定相对于目录描述符的路径，而不支持符号链接。
+
+如果effective_ids是真的,access() 将执行访问检查使用的有效uid / gid代替真正的uid / gid。您的平台上可能不支持 effective_ids;您可以使用 os.supports_valive_ids 检查它是否可用。如果不可用，则使用它将引发 NotImplementedError。
+
+注意：使用access()来检查用户是否有权在实际使用open()之前打开文件，从而创建一个安全漏洞，因为用户可能会利用检查和打开文件之间的短时间间隔来操作它。最好使用EAFP技术。例如：
+
+    if os.access('myfile',os.R_OK):
+
+        with open('myfile') as fp:
+
+            return fp.read()
+
+    return 'some default data'
+
+    更好的写法：
+
+    try:
+ 
+        fp = open('myfile')
+
+    except PermissionError:
+
+        return 'some default data'
+
+    else:
+
+        with fp:
+
+            return fp.read()
+
+    请注意:即使访问()表示它们将成功，特别是对于可能具有超出通常的POSIX permission-bit模型的权限语义的网络文件系统的操作，I/O操作可能会失败。
+
+#### os.F_OK
+
+#### os.R_OK
+
+#### os.W_OK
+
+#### os.X_OK
+
+    值作为 access() 的模式参数，分别测试路径的存在性、可读性、可写性和可执行性。
+
+#### os.chdir(path)
+
+    改变当前的工作目录到 path。
+
+    这个方法支持指定一个文件描述符。这个描述符必需是一个打开的目录，不是一个文件。
+
+#### os.chflags(path,flags,*,follow_symlinks=True)
+
+    将路径的标志设置为数字标志。标志可以采用以下值(在 stat 模块中定义)的组合(按位或):
+
+    stat.UF_NODUMP
+
+    stat.UF_IMMUTABLE
+
+    stat.UF_APPEND
+
+    stat.UF_OPAQUE
+
+    stat.UF_NOUNLINK
+
+    stat.UF_COMPRESSED
+
+    stat.UF_HIDDEN
+
+    stat.SF_ARCHIVED
+
+    stat.SF_IMMUTABLE
+
+    stat.SF_APPEND
+
+    stat.SF_NOUNLINK
+
+    stat.SF_SNAPSHOT
+
+    这个函数可以支持不遵循符号链接。
+
+    可利用：Unix。
+
+#### os.chmod(path,mode,*,dir_fd=None,follow_symlinks=True)
+
+    将路径的模式更改为数值模式。模式可以采用下列值之一(在stat模块中定义)或它们的混合组合:
+
+    stat.S_ISUID
+
+    stat.S_ISGID
+
+    stat.S_ENFMT
+
+    stat.S_ISVTX
+
+    stat.S_IREAD
+
+    stat.S_IWRITE
+
+    stat.S_IEXEC
+
+    stat.S_IRWXU
+
+    stat.S_IRUSR
+
+    stat.S_IWUSR
+
+    stat.S_IXUSR
+
+    stat.S_IRWXG
+
+    stat.S_IRGRP
+
+    stat.S_IWGRP
+
+    stat.S_IXGRP
+
+    stat.S_IRWXO
+
+    stat.S_IROTH
+
+    stat.S_IWOTH
+
+    stat.S_IXOTH
+
+    该函数可以支持指定文件描述符，路径相对于目录描述符，而不支持符号链接。
+
+    注意：虽然 Windows 支持 chmod()，您只能使用它来设置文件的只读标志(通过stat.S_IWRITE和stat.S_IREAD常量或相应的整数值)。所有其他的位都被忽略了。
+
+#### os.chown(path,uid,gid,*,dir_fd=None,follow_symlinks=True)
+
+    将路径的所有者和组 id 更改为数值 uid 和 gid 。要保持其中一个 id 不变，将其设置为 -1。
+
+    该函数可以支持指定文件描述符，路径相对于目录描述符，而不支持符号链接。
+
+    请参见 shutil.chown() ，用于在除了数字id之外接受名称的高级函数。
+
+    可利用：Unix。
+
+#### os.chroot(path)
+
+    改变当前程序的 root 目录到 path。
+
+    可利用：Unix。
+
+#### os.fchdir(fd)
+
+    将当前工作目录更改为由文件描述符fd表示的目录。描述符必须引用打开的目录，而不是打开的文件。在Python 3.3中，这相当于os.chdir(fd)。
+
+    可利用：Unix。
+
+#### os.getcwd()
+
+    返回当前工作目录的字符串。
+
+#### os.getcwdb()
+
+    返回当前工作目录的字节。
+
+#### os.lchflags(path,flags)
+
+    将路径的标志设置为数字标志，如chflags()，但不遵循符号链接。在Python 3.3中，这相当于 os.chflags(path,flags,follow_symlinks = False)。
+
+    可利用：Unix。
+
+#### os.lchmod(path,mode)
+
+    将路径的模式更改为数值模式。如果路径是一个符号链接，这将影响符号链接而不是目标。请参阅chmod()的文档以获取模式的可能值。在Python 3.3中，这相当于os.chmod(path,mode,follow_symlinks = False)。
+
+    可利用：Unix。
+
+#### os.lchown(path,uid,gid)
+
+    将路径的所有者和组id更改为数值uid和gid。这个函数不会遵循符号链接。在Python 3.3中，这相当于os.chown(path,uid,gid follow_symlinks = False)。
+
+    可利用：Unix。
+
+#### os.link(src,dst,*,src_dir_fd=None,dst_dir_fd=None,follow_symlinks=True)
+
+    创建一个指向 src 命名为 dst 的硬链接。
+
+    这个函数可以支持指定src_dir_fd和/或dst_dir_fd来提供相对于目录描述符的路径，而不支持符号链接。
+
+    可利用：Unix,Windows。
+
+#### os.listdir(path=".")
+
+    返回一个列表，其中包含路径指定的目录中的条目的名称。列表是任意顺序的，不包括特殊条目 '.' 和 '..' 即使它们存在于目录中。
+
+    path 可以是一个类路径对象。如果路径是类型字节(直接或间接地通过PathLike接口)，那么返回的文件名也将是类型字节;在所有其他情况下，它们将是类型str。
+
+    该函数还可以支持指定文件描述符;文件描述符必须引用一个目录。
+
+    请注意：要将str文件名编码为字节，请使用fsencode()。
+
+    scandir() 函数的作用是返回目录项和文件属性信息，为许多常见用例提供更好的性能。
+
+#### os.lstat(path,*,dir_fd=None)
+
+    在给定的路径上执行等效的lstat()系统调用。类似于stat()，但不遵循符号链接。返回一个stat_result对象。
+
+    在不支持符号链接的平台上，这是stat()的别名。
+
+    在 Python 3.3 里，这个方法相当于 os.stat(path,dir_fd=dir_fd,follow_symlinks=Fale)。
+
+    该函数还可以支持相对于目录描述符的路径。
+
+#### os.mkdir(path,mode=0o777,*,dir_fd=None)
+
+    用数字模式模式创建一个名为path的目录。
+
+    如果目录已经存在，报错 FileExistsError。
+
+    在有些系统里，mode 被忽略。当使用时，当前的umask值首先被屏蔽。

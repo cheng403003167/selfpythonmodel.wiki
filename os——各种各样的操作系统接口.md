@@ -1019,4 +1019,109 @@ fileno()方法可以在需要时获取与文件对象关联的文件描述符。
 
     如果目录已经存在，报错 FileExistsError。
 
-    在有些系统里，mode 被忽略。当使用时，当前的umask值首先被屏蔽。
+    在有些系统里，mode 被忽略。当使用时，当前的umask值首先被屏蔽。如果设置了其他9(即模式的八进制表示的最后3个数字)，那么它们的含义是平台相关的。在某些平台上，它们被忽略，您应该调用chmod()来设置它们。
+
+    该函数还可以支持相对于目录描述符的路径。
+
+    也可以创建临时目录;查看 tempfile 模块的 tempfile.mkdtemp() 函数。
+
+#### os.makedirs(name,mode=0o777,exist_ok=False)
+
+    递归目录创建函数。与mkdir()类似，但是使所有的中间级目录都需要包含叶子目录。
+
+    mode 参数传递给 mkdir();请参见 mkdir() 描述如何解释它。
+
+    如果 exist_ok 是 False，当目标目录存在时抛出 OSError。
+
+    注意：如果路径元素包含 pardir（例如 ".."，在 UNIX 系统），makedirs() 将变得混乱。
+
+    该函数正确处理UNC路径。
+
+#### os.mkfifo(path,mode-0o666,*,dir_fd=None)
+
+    用数字模式模式创建一个名为path的FIFO(一个命名管道)。当前的umask值首先从模式中屏蔽。
+
+    该函数还可以支持相对于目录描述符的路径。
+
+    FIFOs是可以像普通文件一样访问的管道。FIFOs一直存在，直到被删除(例如，os.unlink())。一般来说，FIFOs被用作“客户端”和“服务器”类型进程之间的集合:服务器打开FIFO进行读取，客户端打开它进行写入。注意mkfifo()不打开FIFO——它只创建了会合点。
+
+    可利用：Unix。
+
+#### os.mknod(path,mode=0o600,device=0,*,dir_fd=None)
+
+    创建名为path的文件系统节点(文件、设备特殊文件或命名管道)。mode指定要创建的权限和要创建的节点类型，将其与stat.S_IFREG、stat.S_IFCHR、stat.S_IFBLK和stat.S_IFIFO(这些常量在stat中可用)组合在一起。对于stat.S_IFCHR和stat.S_IFBLK，设备定义了新创建的设备专用文件(可能使用了os.makedev())，否则它将被忽略。
+
+    该函数还可以支持相对于目录描述符的路径。
+
+    可利用：Unix。
+
+#### os.major(device)
+
+    从原始设备号(通常是st_dev或st_rdev字段)中提取设备的主要编号。
+
+#### os.minor(device)
+
+    从原始设备号(通常是st_dev或st_rdev字段)中提取设备的次要编号。
+
+#### os.makedev(major,minor)
+
+    从主要和次要的设备编号组成一个原始设备编号。
+
+#### os.pathconf(path,name)
+
+    返回与命名文件相关的系统配置信息。名称指定要检索的配置值;它可能是一个字符串，它是定义系统值的名称;这些名称是在许多标准中指定的(POSIX.1、Unix 95、Unix 98等)。一些平台还定义了其他名称。在 pathconf_name s字典中给出了主机操作系统已知的名称。对于不包含在映射中的配置变量，也可以通过传递一个整数来表示名称。
+
+    如果 name 是一个未知的字符串，抛出 ValueError。如果 name 指定的值在系统里不支持，即使它在 pathconf_names 里，一个 OSError 也会抛出，errno.EINVAL 是错误数字。
+
+    该函数可以支持指定文件描述符。
+
+    可利用： Unix。
+
+#### os.pathconf_names
+
+    由 pathconf() 和 fpathconf() 接受的字典映射名称和由主机操作系统为这些名称定义的整数值。这可以用于确定系统已知的名称集。
+
+    可利用：Unix。
+
+#### os.readlink(path,*,dir_fd=None)
+
+    返回表示符号链接指向的路径的字符串。结果可能是一个绝对的或相对的路径名;如果是相对的，可以使用os.path.join(os.path.dirname(path),result)将其转换为绝对路径名。
+
+    如果 path 是一个字符串对象（直接或间接通过类似路径的接口。），结果将也是了个字符串对象，调用时可能抛出 UnicodeDecodeError。如果 path 是一个字节对象（直接或间接），结果将是一个字节对象。
+
+    该函数还可以支持相对于目录描述符的路径。
+
+    可利用：Unix,Windows
+
+#### os.remove(path,*,dir_fd=None)
+
+    移除（删除）path的文件，如果 path 是一个目录，抛出 OSError。使用 rmdir() 移除目录。
+
+    该函数还可以支持相对于目录描述符的路径。
+
+    在 Windows 里，试图删除正在使用的文件会引起异常;在Unix上，目录条目被删除，但是分配给文件的存储在原始文件不再使用之前是不可用的。
+
+    这个函数在语义上与 unlink() 相同。
+
+#### os.removedirs(name)
+
+    删除目录递归地。像rmdir()这样的工作，除非成功删除了子目录，removedirs()会尝试依次删除path中提到的所有父目录，直到出现错误(该错误被忽略，因为它通常意味着父目录不是空的)。例如，os.removedirs('foo/bar/baz')将首先删除目录'foo/bar/baz'，然后删除'foo/bar'和'foo'，如果它们是空的。如果无法成功删除子目录，就会产生OSError。
+
+#### os.rename(src,dst,*,src_dir_fd=None)
+
+    重命名文件或目录src到dst。如果 dst 是一个目录，抛出 OSError。在 Unix,如果 dst 存在且是一个文件，如果用户获得许可，它将被悄悄地替换。如果src和dst在不同的文件系统上，操作可能会失败。如果成功，重命名将是一个原子操作(这是一个POSIX需求)。在Windows上，如果dst已经存在，即使它是一个文件，也会提高OSError。
+
+    这个函数可以支持指定src_dir_fd和/或dst_dir_fd来提供相对于目录描述符的路径。
+
+    如果您想要跨平台覆盖目标，请使用replace()。
+
+#### os.renames(old,new)
+
+    递归目录或文件重命名函数。像rename()这样的工作，除了创建新路径名需要的任何中间目录之外，首先尝试。在重命名之后，将使用
+ removedirs() 将对应于旧名称的最右路径段的目录删除。
+
+    注意：如果您缺少删除子目录或文件所需的权限，这个函数可能会失败。
+
+#### os.replace(src,dst,*,src_fd=None,dst_dir_fd=None)
+
+    
